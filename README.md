@@ -41,27 +41,27 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" width="23%" alt="Home in light mode" />
+  <em>Home, link preview, download options and the library — light theme</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/home-light.png" width="23%" alt="Home screen in light mode" />
   <img src="docs/screenshots/home-preview-light.png" width="23%" alt="Link preview in light mode" />
-  <img src="docs/screenshots/library-light.png" width="23%" alt="Library with floating mini player" />
-  <img src="docs/screenshots/player-light.png" width="23%" alt="Now playing in light mode" />
+  <img src="docs/screenshots/download-sheet-light.png" width="23%" alt="Download options sheet" />
+  <img src="docs/screenshots/library-light.png" width="23%" alt="Offline library" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/home-dark.png" width="23%" alt="Home in dark mode" />
-  <img src="docs/screenshots/browse-light.png" width="23%" alt="Built-in YouTube browser" />
-  <img src="docs/screenshots/download-sheet-light.png" width="23%" alt="Download options" />
-  <img src="docs/screenshots/settings-light.png" width="23%" alt="Appearance and audio settings" />
+  <img src="docs/screenshots/player-light.png" width="31%" alt="Now playing in light mode" />
+  <img src="docs/screenshots/browse-light.png" width="31%" alt="Built-in YouTube browser" />
+  <img src="docs/screenshots/settings-light.png" width="31%" alt="Appearance and audio settings" />
 </p>
-
-<details>
-<summary><strong>More screenshots</strong> — dark library, dark player, dark settings</summary>
-<br/>
 <p align="center">
-  <img src="docs/screenshots/library-dark.png" width="23%" alt="Library in dark mode" />
-  <img src="docs/screenshots/player-dark.png" width="23%" alt="Now playing in dark mode" />
-  <img src="docs/screenshots/settings-dark.png" width="23%" alt="Settings in dark mode" />
+  <em>Dark theme — home, now playing and settings</em>
 </p>
-</details>
+<p align="center">
+  <img src="docs/screenshots/home-dark.png" width="31%" alt="Home screen in dark mode" />
+  <img src="docs/screenshots/player-dark.png" width="31%" alt="Now playing in dark mode" />
+  <img src="docs/screenshots/settings-dark.png" width="31%" alt="Settings in dark mode" />
+</p>
 
 ## Why YT Downloader
 
