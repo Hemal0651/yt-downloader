@@ -1,5 +1,7 @@
 package com.phantomstudio.ytdown.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +31,8 @@ import com.phantomstudio.ytdown.model.AudioBitrate
 import com.phantomstudio.ytdown.model.AudioContainer
 import com.phantomstudio.ytdown.ui.components.BrandMark
 import com.phantomstudio.ytdown.ui.theme.*
+import com.phantomstudio.ytdown.util.UpdateChecker
+import com.phantomstudio.ytdown.util.UpdateResult
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -34,6 +40,23 @@ fun SettingsScreen() {
     var defaultContainer by remember { mutableStateOf(AudioContainer.MP3) }
     var defaultBitrate by remember { mutableStateOf(AudioBitrate.BEST) }
     val themeMode by ThemePreferences.mode.collectAsState()
+
+    val context = LocalContext.current
+    val currentVersion = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "1.0.1"
+    }
+    var updateState by remember { mutableStateOf<UpdateUiState>(UpdateUiState.Checking) }
+    var updateCheckKey by remember { mutableIntStateOf(0) }
+    LaunchedEffect(updateCheckKey) {
+        updateState = UpdateUiState.Checking
+        updateState = when (val result = UpdateChecker.check(currentVersion)) {
+            is UpdateResult.Available -> UpdateUiState.Available(result.info.version, result.info.releaseUrl)
+            UpdateResult.UpToDate -> UpdateUiState.UpToDate
+            UpdateResult.Failed -> UpdateUiState.Failed
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -187,6 +210,54 @@ fun SettingsScreen() {
         }
 
         Spacer(Modifier.height(14.dp))
+        SectionLabel("UPDATES")
+        SettingsCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Rounded.SystemUpdate)
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("App updates", color = Paper, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(
+                        when (val state = updateState) {
+                            UpdateUiState.Checking -> "Checking GitHub releases…"
+                            UpdateUiState.UpToDate -> "You're on the latest version ($currentVersion)"
+                            UpdateUiState.Failed -> "Couldn't reach GitHub. Check your connection."
+                            is UpdateUiState.Available -> "Version ${state.version} is available"
+                        },
+                        color = if (updateState is UpdateUiState.Available) CoralSoft else Mist,
+                        fontSize = 11.sp,
+                        fontWeight = if (updateState is UpdateUiState.Available) {
+                            FontWeight.Medium
+                        } else {
+                            FontWeight.Normal
+                        }
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                when (val state = updateState) {
+                    UpdateUiState.Checking -> CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = Coral,
+                        strokeWidth = 2.dp
+                    )
+                    is UpdateUiState.Available -> TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(state.url)))
+                        }
+                    }) {
+                        Text("View", color = Coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    UpdateUiState.Failed -> TextButton(onClick = { updateCheckKey += 1 }) {
+                        Text("Retry", color = Coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    UpdateUiState.UpToDate -> TextButton(onClick = { updateCheckKey += 1 }) {
+                        Text("Check", color = Mist, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
         SectionLabel("ABOUT")
         SettingsCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -197,7 +268,7 @@ fun SettingsScreen() {
                     Text("by Phantom Studio", color = Mist, fontSize = 11.sp)
                 }
                 Text(
-                    "v1.0.1",
+                    "v$currentVersion",
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(Graphite)
@@ -260,4 +331,11 @@ private fun IconBadge(icon: androidx.compose.ui.graphics.vector.ImageVector) {
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp), tint = Coral)
     }
+}
+
+private sealed interface UpdateUiState {
+    data object Checking : UpdateUiState
+    data object UpToDate : UpdateUiState
+    data object Failed : UpdateUiState
+    data class Available(val version: String, val url: String) : UpdateUiState
 }

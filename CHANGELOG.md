@@ -6,6 +6,10 @@ All notable changes to YT Downloader are documented here. The format follows [Ke
 
 Refinement release focused on light-mode polish, artwork framing and list performance.
 
+### Added
+
+- **In-app update check** in Settings. The app asks GitHub for the latest release when Settings opens, shows whether you're current or a newer version exists, and offers a **View** button that opens that release page. No account or token required.
+
 ### Fixed
 
 - **Light-mode hero chip**: the "YOUTUBE AUDIO" pill and uploader/duration tags now use white text on a dark translucent chip, so they stay legible in the light theme instead of rendering dark-on-dark.

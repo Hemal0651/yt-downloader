@@ -95,6 +95,7 @@ Most YouTube downloaders feel like utilities: a form, a progress bar, and a fold
 
 ### Experience
 
+- **Update check** in Settings against the latest GitHub release, with a one-tap jump to the release page.
 - Keyboard-aware "Downloading" / "Downloaded" snackbars with an optional jump to the Library.
 - Theme and library persist across restarts.
 - Duplicate protection by video ID (browser links, short links and pasted URLs all match).
@@ -106,7 +107,7 @@ Most YouTube downloaders feel like utilities: a form, a progress bar, and a fold
 | :--- | :--- | :--- | :--- |
 | Stable 1.0.1 | `arm64-v8a` | 57 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-arm64-v8a.apk) |
 | Stable 1.0.1 | `armeabi-v7a` | 51 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-armeabi-v7a.apk) |
-| Debug 1.0.1 | `arm64-v8a` | 124 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-debug-arm64-v8a.apk) |
+| Debug 1.0.1 | `arm64-v8a` | 125 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-debug-arm64-v8a.apk) |
 | Debug 1.0.1 | `armeabi-v7a` | 118 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-debug-armeabi-v7a.apk) |
 
 Requirements: **Android 9 (API 28)** or newer.
