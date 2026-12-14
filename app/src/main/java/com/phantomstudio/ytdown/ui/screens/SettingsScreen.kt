@@ -197,7 +197,7 @@ fun SettingsScreen() {
                     Text("by Phantom Studio", color = Mist, fontSize = 11.sp)
                 }
                 Text(
-                    "v1.0",
+                    "v1.0.1",
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(Graphite)

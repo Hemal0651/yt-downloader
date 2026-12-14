@@ -26,7 +26,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0-arm64-v8a.apk"><strong>Download APK</strong></a>
+    <a href="https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-arm64-v8a.apk"><strong>Download APK</strong></a>
     &nbsp;·&nbsp;
     <a href="#screenshots">Screenshots</a>
     &nbsp;·&nbsp;
@@ -104,10 +104,10 @@ Most YouTube downloaders feel like utilities: a form, a progress bar, and a fold
 
 | Build | Architecture | Approx. size | Link |
 | :--- | :--- | :--- | :--- |
-| Stable 1.0 | `arm64-v8a` | 57 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0-arm64-v8a.apk) |
-| Stable 1.0 | `armeabi-v7a` | 51 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0-armeabi-v7a.apk) |
-| Debug 1.0 | `arm64-v8a` | 126 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0-debug-arm64-v8a.apk) |
-| Debug 1.0 | `armeabi-v7a` | 119 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0-debug-armeabi-v7a.apk) |
+| Stable 1.0.1 | `arm64-v8a` | 57 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-arm64-v8a.apk) |
+| Stable 1.0.1 | `armeabi-v7a` | 51 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-armeabi-v7a.apk) |
+| Debug 1.0.1 | `arm64-v8a` | 124 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-debug-arm64-v8a.apk) |
+| Debug 1.0.1 | `armeabi-v7a` | 118 MB | [Download](https://github.com/Hemal0651/yt-downloader/releases/latest/download/YTDownloader-1.0.1-debug-armeabi-v7a.apk) |
 
 Requirements: **Android 9 (API 28)** or newer.
 

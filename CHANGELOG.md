@@ -2,6 +2,20 @@
 
 All notable changes to YT Downloader are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-12-15
+
+Refinement release focused on light-mode polish, artwork framing and list performance.
+
+### Fixed
+
+- **Light-mode hero chip**: the "YOUTUBE AUDIO" pill and uploader/duration tags now use white text on a dark translucent chip, so they stay legible in the light theme instead of rendering dark-on-dark.
+- **Artwork cropping**: the Home hero now uses YouTube's native 16:9 aspect ratio, and Library/recent thumbnails use 16:9 frames, so the whole thumbnail is visible instead of being cropped into a square.
+- **Library scrolling**: thumbnails are decoded at display size with crossfade disabled, and the list declares a `contentType`, which removes the jitter felt with longer libraries.
+
+### Changed
+
+- Version bumped to **1.0.1** (versionCode 2) and the About footer plus download user agent updated.
+
 ## [1.0.0] — 2026-12-14
 
 First public release.
