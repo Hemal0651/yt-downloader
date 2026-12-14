@@ -1,0 +1,33 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.YTDownloader" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#08080A</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">#FF5263</item>
+        <item name="colorOnPrimary">#1E0709</item>
+        <item name="colorSecondary">#FFB48E</item>
+        <item name="colorOnSecondary">#2A1408</item>
+    </style>
+
+    <!--
+        Forced light variant. Its isLightTheme=true attribute is what makes
+        WebView (and therefore m.youtube.com) render with prefers-color-scheme:
+        light, matching the in-app Light theme.
+    -->
+    <style name="Theme.YTDownloader.Light" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">#F5F2EF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">#DD1F44</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#E8825B</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+</resources>

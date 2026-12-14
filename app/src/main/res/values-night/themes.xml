@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.YTDownloader" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#08080A</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="colorPrimary">#FF5263</item>
+        <item name="colorOnPrimary">#1E0709</item>
+        <item name="colorSecondary">#FFB48E</item>
+        <item name="colorOnSecondary">#2A1408</item>
+    </style>
+</resources>
