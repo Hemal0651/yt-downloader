@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +54,7 @@ import com.phantomstudio.ytdown.model.DownloadStatus
 import com.phantomstudio.ytdown.repository.DownloadRepository
 import com.phantomstudio.ytdown.service.DownloadService
 import com.phantomstudio.ytdown.ui.components.NowPlayingPlayer
+import com.phantomstudio.ytdown.ui.components.rememberThumbnailRequest
 import com.phantomstudio.ytdown.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -252,7 +254,7 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
                 ),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(downloadList, key = { it.id }) { item ->
+                items(downloadList, key = { it.id }, contentType = { "track" }) { item ->
                     DownloadCard(
                         item = item,
                         isPlayingThis = (activePlayingItem?.id == item.id && isPlaying),
@@ -316,7 +318,15 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
                         AsyncImage(
                             model = playing.thumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)),
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(13.dp))
+                                // Zoom past the 4:3 black bars on hqdefault so
+                                // the square holds only artwork.
+                                .graphicsLayer {
+                                    scaleX = 4f / 3f
+                                    scaleY = 4f / 3f
+                                },
                             contentScale = ContentScale.Crop
                         )
                         Spacer(Modifier.width(11.dp))
@@ -400,9 +410,16 @@ fun DownloadCard(
             .padding(12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clip(RoundedCornerShape(15.dp)).background(Graphite)) {
+            Box(
+                Modifier
+                    .width(84.dp)
+                    // Match the 16:9 artwork instead of cropping it into a square.
+                    .aspectRatio(16f / 9f)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Graphite)
+            ) {
                 AsyncImage(
-                    model = item.thumbnailUrl,
+                    model = rememberThumbnailRequest(item.thumbnailUrl, 84.dp),
                     contentDescription = null,
                     modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Crop

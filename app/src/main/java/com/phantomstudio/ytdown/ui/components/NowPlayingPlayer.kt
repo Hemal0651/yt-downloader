@@ -197,7 +197,15 @@ fun NowPlayingPlayer(
                             AsyncImage(
                                 model = track.thumbnailUrl,
                                 contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    // hqdefault is 4:3 with baked-in black bars;
+                                    // zooming 4/3 crops them out while the disc
+                                    // keeps its exact size and shape.
+                                    .graphicsLayer {
+                                        scaleX = 4f / 3f
+                                        scaleY = 4f / 3f
+                                    },
                                 contentScale = ContentScale.Crop
                             )
                             Canvas(Modifier.fillMaxSize()) {

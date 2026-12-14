@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,6 +61,7 @@ import com.phantomstudio.ytdown.model.*
 import com.phantomstudio.ytdown.repository.DownloadRepository
 import com.phantomstudio.ytdown.service.DownloadService
 import com.phantomstudio.ytdown.ui.components.BrandMark
+import com.phantomstudio.ytdown.ui.components.rememberThumbnailRequest
 import com.phantomstudio.ytdown.ui.navigation.LocalBottomBarHeightPx
 import com.phantomstudio.ytdown.ui.theme.*
 import kotlinx.coroutines.Job
@@ -207,7 +209,8 @@ private fun VideoHero(video: VideoMetadata) {
     Box(
         Modifier
             .fillMaxWidth()
-            .aspectRatio(1.72f)
+            // Match YouTube's 16:9 artwork so the thumbnail is not cropped.
+            .aspectRatio(16f / 9f)
             .clip(RoundedCornerShape(28.dp))
             .background(Graphite)
     ) {
@@ -229,13 +232,14 @@ private fun VideoHero(video: VideoMetadata) {
                 .align(Alignment.TopStart)
                 .padding(14.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.52f))
+                .background(Color.Black.copy(alpha = 0.55f))
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(6.dp).background(Coral, CircleShape))
             Spacer(Modifier.width(6.dp))
-            Text("YOUTUBE AUDIO", color = Paper, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+            // Always white: the pill is dark in both themes.
+            Text("YOUTUBE AUDIO", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
         }
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp).fillMaxWidth()) {
             Text(
@@ -261,12 +265,13 @@ private fun VideoHero(video: VideoMetadata) {
 private fun HeroTag(text: String) {
     Text(
         text,
-        color = Paper.copy(alpha = 0.86f),
+        // Dark chip + white text reads on any artwork in both themes.
+        color = Color.White.copy(alpha = 0.92f),
         fontSize = 10.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.12f))
+            .background(Color.Black.copy(alpha = 0.45f))
             .padding(horizontal = 9.dp, vertical = 4.dp),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
@@ -534,7 +539,8 @@ private fun QualitySelector(
 @Composable
 private fun RecentTracks(
     items: List<DownloadItem>,
-    onOpenLibrary: () -> Unit
+    onOpenLibrary: () -> Unit,
+    scrollState: ScrollState
 ) {
     if (items.isEmpty()) return
     Column(Modifier.padding(top = 26.dp)) {
@@ -565,17 +571,18 @@ private fun RecentTracks(
                 Column(
                     Modifier
                         .width(104.dp)
-                        .clip(RoundedCornerShape(18.dp))
                         .clickable { onOpenLibrary() }
                 ) {
                     Box(
                         Modifier
-                            .size(104.dp)
+                            .width(104.dp)
+                            // 16:9 like the source artwork, so nothing is cropped.
+                            .aspectRatio(16f / 9f)
                             .clip(RoundedCornerShape(18.dp))
                             .background(Graphite)
                     ) {
                         AsyncImage(
-                            model = item.thumbnailUrl,
+                            model = rememberThumbnailRequest(item.thumbnailUrl, 104.dp),
                             contentDescription = null,
                             modifier = Modifier.matchParentSize(),
                             contentScale = ContentScale.Crop
@@ -588,25 +595,33 @@ private fun RecentTracks(
                                 .background(Color.Black.copy(alpha = 0.55f))
                                 .padding(horizontal = 7.dp, vertical = 3.dp)
                         ) {
-                            Text(item.container.name, color = Paper, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            Text(item.container.name, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.height(7.dp))
-                    Text(
-                        item.title,
-                        color = Paper.copy(alpha = 0.9f),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        item.uploader,
-                        color = Mist,
-                        fontSize = 10.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    // Hidden while the screen is at the top so the fold never
+                    // shows half a line of text; revealed on first scroll.
+                    Column(
+                        Modifier.graphicsLayer {
+                            alpha = if (scrollState.maxValue == 0 || scrollState.value > 0) 1f else 0f
+                        }
+                    ) {
+                        Text(
+                            item.title,
+                            color = Paper.copy(alpha = 0.9f),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            item.uploader,
+                            color = Mist,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -679,11 +694,13 @@ fun LinkDownloaderScreen(
         (imeBottomPx - bottomBarHeightPx).coerceAtLeast(0).toDp()
     }
 
+    val homeScroll = rememberScrollState()
+
     Column(
         Modifier
             .fillMaxSize()
             .padding(bottom = keyboardOverlap)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(homeScroll)
             .padding(horizontal = 20.dp)
     ) {
         Spacer(Modifier.height(10.dp))
@@ -771,7 +788,7 @@ fun LinkDownloaderScreen(
             )
         }
 
-        RecentTracks(completed.take(6), onNavigateToDownloads)
+        RecentTracks(completed.take(6), onNavigateToDownloads, homeScroll)
 
         Spacer(Modifier.height(28.dp))
     }

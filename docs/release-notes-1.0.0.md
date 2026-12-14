@@ -37,6 +37,7 @@ The first public release: a premium, AMOLED-first YouTube audio downloader for A
 | Stable | `arm64-v8a` (most phones) | 57 MB |
 | Stable | `armeabi-v7a` (older 32-bit devices) | 51 MB |
 | Debug | `arm64-v8a` | 126 MB |
+| Debug | `armeabi-v7a` | 119 MB |
 
 **Requirements:** Android 9 (API 28) or newer.
 
