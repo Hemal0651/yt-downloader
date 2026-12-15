@@ -1,5 +1,6 @@
 package com.phantomstudio.ytdown.ui.screens
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -45,14 +46,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import coil.compose.AsyncImage
 import com.phantomstudio.ytdown.model.DownloadItem
 import com.phantomstudio.ytdown.model.DownloadStatus
 import com.phantomstudio.ytdown.repository.DownloadRepository
 import com.phantomstudio.ytdown.service.DownloadService
+import com.phantomstudio.ytdown.service.PlaybackService
 import com.phantomstudio.ytdown.ui.components.NowPlayingPlayer
 import com.phantomstudio.ytdown.ui.components.rememberThumbnailRequest
 import com.phantomstudio.ytdown.ui.theme.*
@@ -103,69 +108,122 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
         label = "listBottomPadding"
     )
 
-    val exoPlayer = remember { ExoPlayer.Builder(context).build() }
+    val playable = downloadList.filter { it.status == DownloadStatus.COMPLETED && it.filePath != null }
+    val latestPlayable by rememberUpdatedState(playable)
 
-    DisposableEffect(Unit) {
-        onDispose { exoPlayer.release() }
+    // Playback lives in PlaybackService (a Media3 MediaSessionService), not in
+    // this screen's composition, so it survives navigating away. The UI talks to
+    // the service through a MediaController that reconnects on each visit.
+    var controller by remember { mutableStateOf<MediaController?>(null) }
+    var pendingPlayId by remember { mutableStateOf<String?>(null) }
+
+    fun syncActiveItem(mediaId: String?) {
+        activePlayingItem = if (mediaId == null) null else latestPlayable.firstOrNull { it.id == mediaId }
     }
 
     fun playAudio(item: DownloadItem) {
-        val path = item.filePath ?: return
+        if (item.filePath == null) return
+        val list = latestPlayable.ifEmpty { listOf(item) }
+        val index = list.indexOfFirst { it.id == item.id }.let { if (it >= 0) it else 0 }
+        activePlayingItem = item
+        isPlaying = true
+        val c = controller
+        if (c == null) {
+            // Service is still binding; play as soon as the controller connects.
+            pendingPlayId = item.id
+            return
+        }
         try {
-            val uri = Uri.parse(path)
-            exoPlayer.stop()
-            exoPlayer.setMediaItem(MediaItem.fromUri(uri))
-            exoPlayer.prepare()
-            exoPlayer.play()
-            activePlayingItem = item
-            isPlaying = true
+            c.setMediaItems(list.map(::toPlaybackMediaItem), index, 0L)
+            c.prepare()
+            c.play()
         } catch (e: Exception) {
+            isPlaying = false
             Toast.makeText(context, "Playback error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
         }
     }
 
     fun togglePlayPause() {
-        if (exoPlayer.isPlaying) {
-            exoPlayer.pause()
-            isPlaying = false
-        } else {
-            exoPlayer.play()
-            isPlaying = true
+        val c = controller ?: return
+        if (c.isPlaying) c.pause() else c.play()
+    }
+
+    fun stopPlayback() {
+        pendingPlayId = null
+        controller?.run {
+            stop()
+            clearMediaItems()
+        }
+        activePlayingItem = null
+        isPlaying = false
+    }
+
+    DisposableEffect(context) {
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        val future = MediaController.Builder(context, token).buildAsync()
+        future.addListener(
+            {
+                runCatching { future.get() }.onSuccess { connected ->
+                    controller = connected
+                }
+            },
+            ContextCompat.getMainExecutor(context)
+        )
+        onDispose {
+            MediaController.releaseFuture(future)
+            controller = null
         }
     }
 
-    val playable = downloadList.filter { it.status == DownloadStatus.COMPLETED && it.filePath != null }
-    val currentIndex = playable.indexOfFirst { it.id == activePlayingItem?.id }
-    val latestPlayable by rememberUpdatedState(playable)
-    val latestIndex by rememberUpdatedState(currentIndex)
+    DisposableEffect(controller) {
+        val c = controller
+        if (c == null) {
+            onDispose { }
+        } else {
+            val listener = object : Player.Listener {
+                override fun onIsPlayingChanged(playing: Boolean) {
+                    isPlaying = playing
+                }
 
-    DisposableEffect(exoPlayer) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(playing: Boolean) {
-                isPlaying = playing
-            }
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    syncActiveItem(mediaItem?.mediaId)
+                }
 
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) {
-                    val next = latestPlayable.getOrNull(latestIndex + 1)
-                    if (next != null) {
-                        playAudio(next)
-                    } else {
-                        exoPlayer.seekTo(0)
-                        exoPlayer.pause()
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) {
+                        // Park the final track at its start so the play button
+                        // restarts it instead of stalling at the end.
+                        c.seekTo(c.currentMediaItemIndex.coerceAtLeast(0), 0L)
+                        c.pause()
                     }
                 }
             }
+            c.addListener(listener)
+            // Reflect whatever the service is already playing (e.g. after
+            // returning to the Library from another tab).
+            syncActiveItem(c.currentMediaItem?.mediaId)
+            isPlaying = c.isPlaying
+            onDispose { c.removeListener(listener) }
         }
-        exoPlayer.addListener(listener)
-        onDispose { exoPlayer.removeListener(listener) }
     }
 
+    LaunchedEffect(controller, pendingPlayId) {
+        val id = pendingPlayId ?: return@LaunchedEffect
+        if (controller == null) return@LaunchedEffect
+        pendingPlayId = null
+        latestPlayable.firstOrNull { it.id == id }?.let { playAudio(it) }
+    }
+
+    val currentIndex = playable.indexOfFirst { it.id == activePlayingItem?.id }
+
     // Feed the player sheet's progress bar while it is open.
-    LaunchedEffect(showPlayer, activePlayingItem) {
+    LaunchedEffect(showPlayer, activePlayingItem, controller) {
+        val c = controller
         while (showPlayer && activePlayingItem != null) {
-            positionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
-            durationMs = exoPlayer.duration.let { if (it > 0L) it else 0L }
+            if (c != null) {
+                positionMs = c.currentPosition.coerceAtLeast(0L)
+                durationMs = c.duration.let { if (it > 0L) it else 0L }
+            }
             delay(500)
         }
     }
@@ -269,9 +327,7 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
                         },
                         onDeleteClick = {
                             if (activePlayingItem?.id == item.id) {
-                                exoPlayer.stop()
-                                activePlayingItem = null
-                                isPlaying = false
+                                stopPlayback()
                                 setPlayerExpanded(false)
                             }
                             DownloadRepository.removeDownload(item.id)
@@ -362,11 +418,7 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                        IconButton(onClick = {
-                            exoPlayer.stop()
-                            activePlayingItem = null
-                            isPlaying = false
-                        }, modifier = Modifier.size(36.dp)) {
+                        IconButton(onClick = { stopPlayback() }, modifier = Modifier.size(36.dp)) {
                             Icon(Icons.Default.Close, contentDescription = "Close", tint = Mist, modifier = Modifier.size(17.dp))
                         }
                     }
@@ -384,11 +436,29 @@ fun DownloadsScreen(onPlayerExpandedChange: (Boolean) -> Unit = {}) {
             hasNext = currentIndex in 0 until playable.lastIndex,
             onDismiss = { setPlayerExpanded(false) },
             onTogglePlay = { togglePlayPause() },
-            onSeek = { exoPlayer.seekTo(it) },
+            onSeek = { controller?.seekTo(it) },
             onPrevious = { playable.getOrNull(currentIndex - 1)?.let { playAudio(it) } },
             onNext = { playable.getOrNull(currentIndex + 1)?.let { playAudio(it) } }
         )
     }
+}
+
+private fun toPlaybackMediaItem(item: DownloadItem): MediaItem {
+    val path = item.filePath ?: ""
+    return MediaItem.Builder()
+        .setMediaId(item.id)
+        .setUri(Uri.parse(path))
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(item.title)
+                .setArtist(item.uploader.ifBlank { "YouTube Music" })
+                .setAlbumTitle(item.container.name)
+                .apply {
+                    if (item.thumbnailUrl.isNotBlank()) setArtworkUri(Uri.parse(item.thumbnailUrl))
+                }
+                .build()
+        )
+        .build()
 }
 
 @Composable

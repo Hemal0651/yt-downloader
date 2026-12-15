@@ -81,14 +81,22 @@ fun AudioFormatBottomSheet(
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(
-                        model = meta.thumbnailUrl,
-                        contentDescription = "Thumbnail",
-                        modifier = Modifier
-                            .size(66.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                    Box(
+                        Modifier
+                            .width(104.dp)
+                            // 16:9 like the source artwork, matching Library and
+                            // Recently added, so nothing is cropped.
+                            .aspectRatio(16f / 9f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Graphite)
+                    ) {
+                        AsyncImage(
+                            model = rememberThumbnailRequest(meta.thumbnailUrl, 104.dp),
+                            contentDescription = "Thumbnail",
+                            modifier = Modifier.matchParentSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(

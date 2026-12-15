@@ -45,7 +45,7 @@ fun SettingsScreen() {
     val currentVersion = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "1.0.1"
+        }.getOrNull() ?: "1.0.2"
     }
     var updateState by remember { mutableStateOf<UpdateUiState>(UpdateUiState.Checking) }
     var updateCheckKey by remember { mutableIntStateOf(0) }

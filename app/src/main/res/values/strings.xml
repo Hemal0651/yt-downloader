@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">YT Downloader</string>
+    <string name="playback_channel_name">Audio playback</string>
 </resources>

@@ -78,7 +78,7 @@ object YoutubeDLInitializer {
             connection.connectTimeout = 15000
             connection.readTimeout = 30000
             connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", "YTDownloader/1.0.1")
+            connection.setRequestProperty("User-Agent", "YTDownloader/1.0.2")
             check(connection.responseCode == HttpURLConnection.HTTP_OK) {
                 "yt-dlp update failed with HTTP ${connection.responseCode}"
             }

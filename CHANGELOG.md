@@ -2,6 +2,24 @@
 
 All notable changes to YT Downloader are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] — 2026-12-15
+
+Background playback and artwork polish release.
+
+### Added
+
+- **Background playback**: audio now plays through a Media3 `MediaSessionService` (`PlaybackService`) that owns the ExoPlayer, so playback keeps going after leaving the Library or switching apps.
+- **Notification and lock-screen controls**: play/pause, previous/next, track title, artist and artwork are available from the media notification and system media controls.
+- **Queue playback**: the full completed library becomes the player queue, enabling prev/next, automatic advance and system media controls without returning to the app.
+
+### Fixed
+
+- **Download options artwork**: the thumbnail in the download sheet now uses the same 16:9 frame as Library and Recently added, decoded at display size, so the full artwork is visible instead of being cropped into a square.
+
+### Changed
+
+- Version bumped to **1.0.2** (versionCode 3) and the download user agent updated.
+
 ## [1.0.1] — 2026-12-15
 
 Refinement release focused on light-mode polish, artwork framing and list performance.
@@ -53,4 +71,5 @@ First public release.
 - Release APKs are signed with the debug keystore so they can be sideloaded directly, which also means no in-app update path.
 - Automated tests are not part of this release yet.
 
+[1.0.2]: https://github.com/Hemal0651/yt-downloader/releases/tag/v1.0.2
 [1.0.0]: https://github.com/Hemal0651/yt-downloader/releases/tag/v1.0.0
