@@ -14,15 +14,9 @@
   </p>
 
   <p>
-    <a href="https://github.com/Hemal0651/yt-downloader/releases/latest">
-      <img alt="Latest release" src="https://img.shields.io/github/v/release/Hemal0651/yt-downloader?style=for-the-badge&color=FF5263" />
-    </a>
-    <a href="https://github.com/Hemal0651/yt-downloader/releases">
-      <img alt="Downloads" src="https://img.shields.io/github/downloads/Hemal0651/yt-downloader/total?style=for-the-badge&color=FF5263" />
-    </a>
-    <a href="https://github.com/Hemal0651/yt-downloader/stargazers">
-      <img alt="Stars" src="https://img.shields.io/github/stars/Hemal0651/yt-downloader?style=for-the-badge&color=FF5263" />
-    </a>
+    <a href="https://github.com/Hemal0651/yt-downloader/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Hemal0651/yt-downloader?style=for-the-badge&color=FF5263" /></a>
+    <a href="https://github.com/Hemal0651/yt-downloader/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Hemal0651/yt-downloader/total?style=for-the-badge&color=FF5263" /></a>
+    <a href="https://github.com/Hemal0651/yt-downloader/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Hemal0651/yt-downloader?style=for-the-badge&color=FF5263" /></a>
   </p>
 
   <p>
