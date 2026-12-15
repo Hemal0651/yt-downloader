@@ -14,6 +14,7 @@ Background playback and artwork polish release.
 
 ### Fixed
 
+- **Duplicate protection between links and Browse**: the same recording is now recognized even when it is uploaded by another channel with a different video ID, by comparing normalized song titles as well as video IDs. URL parsing also covers links where `v` is not the first parameter, Shorts, live, `music.youtube.com` and YouTube short links, plus video IDs recovered from saved thumbnails.
 - **Download options artwork**: the thumbnail in the download sheet now uses the same 16:9 frame as Library and Recently added, decoded at display size, so the full artwork is visible instead of being cropped into a square.
 
 ### Changed

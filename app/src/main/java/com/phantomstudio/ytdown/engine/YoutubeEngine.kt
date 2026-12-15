@@ -13,29 +13,79 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 import java.util.regex.Pattern
 
 object YoutubeEngine {
 
     private const val TAG = "YoutubeEngine"
 
+    private val VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")
+    private val URL_IN_TEXT_REGEX = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
+    private val ENCODED_ID_REGEX = Regex("(?:[?&]v(?:=|%3D)|youtu\\.be/|/shorts/|/live/|/embed/|/videos/|/v/|/e/)([A-Za-z0-9_-]{11})")
+    private val THUMBNAIL_ID_REGEX = Regex("/(?:vi|vi_webp)/([A-Za-z0-9_-]{11})(?:[/?#.]|$)")
+
+    fun isValidVideoId(value: String?): Boolean = value != null && VIDEO_ID_REGEX.matches(value)
+
     /**
-     * Extracts YouTube Video ID from various URL formats
+     * Extracts the YouTube video ID from every common URL shape:
+     * watch?v=..., youtu.be/..., Shorts, live, embed, music.youtube.com and
+     * links where `v` is not the first query parameter. Also accepts a bare ID
+     * or a URL embedded in shared text.
      */
     fun extractVideoId(url: String): String? {
-        val pattern = "(?<=watch\\?v=|/videos/|embed/|shorts/|youtu.be/|/v/|/e/|watch\\?v%3D|watch\\?feature=player_embedded&v=)[^#&?]*"
-        val compiledPattern = Pattern.compile(pattern)
-        val matcher = compiledPattern.matcher(url)
-        if (matcher.find()) {
-            val matched = matcher.group()
-            if (!matched.isNullOrBlank()) return matched
-        }
         val trimmed = url.trim()
-        if (trimmed.length == 11 && !trimmed.contains("/") && !trimmed.contains(" ")) {
-            return trimmed
+        if (isValidVideoId(trimmed)) return trimmed
+
+        val candidate = URL_IN_TEXT_REGEX.find(trimmed)?.value ?: trimmed
+        val withoutScheme = candidate.substringAfter("://", candidate).substringBefore('#')
+        val host = withoutScheme
+            .substringBefore('/')
+            .substringBefore('?')
+            .substringBefore(':')
+            .lowercase(Locale.ROOT)
+        val pathAndQuery = withoutScheme.substringAfter(host, "")
+        val path = pathAndQuery.substringBefore('?')
+        val query = pathAndQuery.substringAfter('?', "")
+        val segments = path.split('/').filter { it.isNotBlank() }
+
+        if (host == "youtu.be" || host.endsWith(".youtu.be")) {
+            segments.firstOrNull()?.let { if (isValidVideoId(it)) return it }
         }
-        return null
+
+        val isYoutubeHost = host == "youtube.com" ||
+            host.endsWith(".youtube.com") ||
+            host == "youtube-nocookie.com" ||
+            host.endsWith(".youtube-nocookie.com")
+        if (isYoutubeHost) {
+            // `v` can appear anywhere in the query string, not only first.
+            query.split('&').forEach { part ->
+                val key = part.substringBefore('=').lowercase(Locale.ROOT)
+                if (key == "v") {
+                    val value = part.substringAfter('=', "")
+                    if (isValidVideoId(value)) return value
+                }
+            }
+            if (segments.size >= 2) {
+                val marker = segments[0].lowercase(Locale.ROOT)
+                if (marker in VIDEO_PATH_MARKERS && isValidVideoId(segments[1])) {
+                    return segments[1]
+                }
+            }
+        }
+
+        return ENCODED_ID_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
     }
+
+    private val VIDEO_PATH_MARKERS = setOf("shorts", "live", "embed", "v", "e", "videos")
+
+    /**
+     * Pulls the video ID out of a YouTube thumbnail URL, e.g.
+     * https://i.ytimg.com/vi/VIDEO_ID/hqdefault.jpg. Used as a fallback when a
+     * library entry's stored URL is in an older/unknown format.
+     */
+    fun extractVideoIdFromThumbnail(url: String): String? =
+        THUMBNAIL_ID_REGEX.find(url)?.groupValues?.getOrNull(1)
 
     /**
      * Checks whether a string is a valid YouTube URL or Video ID

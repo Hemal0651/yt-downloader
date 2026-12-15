@@ -300,7 +300,7 @@ fun BrowserScreen(
             onDismissRequest = { showBottomSheet = false },
             onConfirmDownload = { container: AudioContainer, bitrate: AudioBitrate ->
                 val meta = detectedMetadata ?: return@AudioFormatBottomSheet
-                val existing = DownloadRepository.findExistingDownload(meta.url)
+                val existing = DownloadRepository.findExistingDownload(meta.url, meta.title, meta.thumbnailUrl)
                 if (existing != null) {
                     showBottomSheet = false
                     Toast.makeText(

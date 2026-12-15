@@ -733,8 +733,8 @@ fun LinkDownloaderScreen(
                 fontSize = 13.sp
             )
         } else {
-            val existingDownload = remember(video.url, downloads) {
-                DownloadRepository.findExistingDownload(video.url)
+            val existingDownload = remember(video.url, video.title, downloads) {
+                DownloadRepository.findExistingDownload(video.url, video.title, video.thumbnailUrl)
             }
             val alreadyDownloaded = existingDownload != null
             Row(

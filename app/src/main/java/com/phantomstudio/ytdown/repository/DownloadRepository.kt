@@ -7,6 +7,7 @@ import com.phantomstudio.ytdown.model.AudioBitrate
 import com.phantomstudio.ytdown.model.AudioContainer
 import com.phantomstudio.ytdown.model.DownloadItem
 import com.phantomstudio.ytdown.model.DownloadStatus
+import com.phantomstudio.ytdown.util.SongIdentity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -142,24 +143,37 @@ object DownloadRepository {
 
     /**
      * Library entry for [url] when that video is already downloaded or still
-     * downloading, otherwise null. Matches by video ID so the same song linked
-     * from the browser, short links and the home field counts as a duplicate.
-     * Failed or cancelled downloads are intentionally not treated as duplicates,
-     * so retrying them still works.
+     * downloading, otherwise null. Matches by video ID (including the ID hidden
+     * in the saved thumbnail for older entries), and also by song identity so
+     * the same recording re-uploaded by another channel counts as a duplicate.
+     * With a [title], two entries whose titles reduce to the same core song
+     * words match even when their video IDs differ. Failed or cancelled
+     * downloads are intentionally not treated as duplicates, so retrying them
+     * still works.
      */
-    fun findExistingDownload(url: String): DownloadItem? {
+    fun findExistingDownload(
+        url: String,
+        title: String? = null,
+        thumbnailUrl: String? = null
+    ): DownloadItem? {
         val videoId = YoutubeEngine.extractVideoId(url)
+            ?: thumbnailUrl?.let(YoutubeEngine::extractVideoIdFromThumbnail)
+        val incomingSong = title?.let(SongIdentity::fingerprint)?.takeIf { it.isUsable }
         return _downloads.value.firstOrNull { item ->
             val active = item.status == DownloadStatus.COMPLETED ||
                 item.status == DownloadStatus.QUEUED ||
                 item.status == DownloadStatus.DOWNLOADING
             if (!active) return@firstOrNull false
             val itemVideoId = YoutubeEngine.extractVideoId(item.url)
-            if (videoId != null && itemVideoId != null) {
-                itemVideoId == videoId
+                ?: YoutubeEngine.extractVideoIdFromThumbnail(item.thumbnailUrl)
+            val sameVideo = if (videoId != null && itemVideoId != null) {
+                videoId == itemVideoId
             } else {
-                item.url == url
+                item.url.trim() == url.trim()
             }
+            if (sameVideo) return@firstOrNull true
+            if (incomingSong == null) return@firstOrNull false
+            incomingSong.matches(SongIdentity.fingerprint(item.title))
         }
     }
 
